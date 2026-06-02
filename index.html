@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Nutrition & Recovery Journal</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #e0e0e0; padding: 15px; max-width: 650px; margin: 0 auto; padding-bottom: 40px; }
+        h1 { text-align: center; color: #00d2d3; font-size: 24px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        h2 { text-align: center; color: #888; font-size: 13px; margin-top: 0; margin-bottom: 25px; }
+        
+        /* Layout Tabs */
+        .tab-system { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #2c2c2e; padding-bottom: 10px; }
+        .tab-btn { flex: 1; background: #1c1c1e; color: #aaa; border: 1px solid #2c2c2e; padding: 12px 6px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; text-align: center; white-space: nowrap; }
+        .tab-btn.active { background: #00d2d3; color: #fff; border-color: #00d2d3; }
+
+        /* Dashboard Metrics */
+        .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+        .metric-card { background: #1e1e1e; border: 1px solid #2c2c2e; padding: 10px 6px; border-radius: 10px; text-align: center; }
+        .metric-val { font-size: 18px; font-weight: bold; color: #00d2d3; margin-bottom: 4px; }
+        .metric-lbl { font-size: 9px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Goal Progress Bars */
+        .goals-container { background: #1e1e1e; border: 1px solid #2c2c2e; padding: 12px; border-radius: 10px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .goal-row { display: flex; flex-direction: column; gap: 4px; }
+        .goal-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .progress-bar-bg { background: #2c2c2e; height: 8px; border-radius: 4px; overflow: hidden; width: 100%; }
+        .progress-bar-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        /* Form elements */
+        .meta-group { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        input, select, textarea { background: #1e1e1e; color: #fff; border: 1px solid #333; padding: 10px; border-radius: 8px; font-size: 16px; width: 100%; box-sizing: border-box; }
+        label { display: block; margin-bottom: 5px; font-size: 11px; color: #aaa; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; }
+        
+        /* Cards & Rows */
+        .tracker-card { background: #1e1e1e; border-radius: 12px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00d2d3; }
+        .tracker-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+        .tracker-title { font-weight: bold; font-size: 16px; color: #fff; }
+        
+        .counter-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; background: #151517; padding: 10px; border-radius: 8px; }
+        .counter-controls { display: flex; align-items: center; gap: 12px; }
+        .counter-btn { background: #2c2c2e; border: 1px solid #3a3a3c; color: #fff; font-size: 18px; font-weight: bold; width: 35px; height: 35px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .counter-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .counter-display { font-size: 16px; font-weight: bold; min-width: 60px; text-align: center; }
+
+        /* Checkbox list for snacks mix and match */
+        .checkbox-container { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; }
+        .checkbox-row { display: flex; align-items: center; background: #151517; padding: 10px; border-radius: 8px; gap: 10px; cursor: pointer; }
+        .checkbox-row input { width: auto; margin: 0; cursor: pointer; }
+        .checkbox-label { font-size: 14px; flex: 1; }
+        .checkbox-meta { font-size: 12px; color: #00d2d3; font-weight: bold; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; margin-bottom: 25px; }
+        .btn { background: #00d2d3; color: white; border: none; padding: 15px; font-size: 15px; font-weight: bold; border-radius: 8px; flex: 1; cursor: pointer; text-transform: uppercase; }
+        .btn.secondary { background: #2f3542; border: 1px solid #57606f; color: #fff; }
+        .btn.danger { background: #b33939; border: 1px solid #8c2d2d; color: #fff; }
+        .btn:hover { opacity: 0.9; }
+        
+        /* Logs History Display */
+        .history-control-panel { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; background: #1e1e1e; padding: 15px; border-radius: 12px; border: 1px solid #2c2c2e; }
+        .panel-row { display: flex; gap: 10px; width: 100%; }
+        .history-list { display: flex; flex-direction: column; gap: 15px; }
+        .history-item { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 10px; padding: 15px; }
+        .history-summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .history-date { font-weight: bold; color: #00d2d3; }
+        .history-type { font-size: 14px; color: #fff; }
+        .history-details { margin-top: 15px; border-top: 1px dashed #333; padding-top: 12px; font-family: monospace; font-size: 13px; color: #a4b0be; white-space: pre-wrap; display: none; }
+        .history-details.open { display: block; }
+        .delete-btn { background: none; border: none; color: #ff4757; cursor: pointer; font-size: 12px; text-decoration: underline; padding: 0; margin-top: 10px; }
+        .empty-state { text-align: center; color: #666; padding: 40px 20px; font-style: italic; }
+        
+        /* Recipes Guide Design */
+        .recipe-container { display: flex; flex-direction: column; gap: 20px; }
+        .recipe-group { background: #1e1e1e; border-radius: 12px; padding: 15px; border-top: 3px solid #57606f; }
+        .recipe-group.breakfast-border { border-top-color: #ffa502; }
+        .recipe-group.snacks-border { border-top-color: #2ed573; }
+        .recipe-group.main-border { border-top-color: #ff4757; }
+        .group-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; text-transform: uppercase; color: #fff; border-bottom: 1px solid #2c2c2e; padding-bottom: 5px; }
+        .recipe-item { margin-bottom: 16px; background: #151517; padding: 12px; border-radius: 8px; }
+        .recipe-item:last-child { margin-bottom: 0; }
+        .recipe-name { font-weight: bold; color: #e0e0e0; font-size: 15px; display: block; margin-bottom: 4px; }
+        .recipe-meta { font-size: 12px; color: #00d2d3; font-weight: bold; margin-bottom: 6px; display: block; margin-bottom: 6px; display: block; }
+        .recipe-text { color: #a4b0be; font-size: 13px; line-height: 1.4; margin: 0; }
+        
+        #fileImport { display: none; }
+    </style>
+</head>
+<body oninput="saveFormState()" onchange="saveFormState()">
+
+    <h1>Nutrition & Recovery</h1>
+    <h2>Daily Diet, Sleep & Water Journal</h2>
+
+    <div class="dashboard">
+        <div class="metric-card">
+            <div class="metric-val" id="dashAvgWater">0/10</div>
+            <div class="metric-lbl">Water Intake</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val" style="color:#2ed573;" id="dashProteinTrack">0g</div>
+            <div class="metric-lbl">Protein Logged</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val" style="color:#ffa502;" id="dashLogsCount">0</div>
+            <div class="metric-lbl">Total Logs</div>
+        </div>
+    </div>
+
+    <!-- Daily Track Targets Goals Progress Board Section -->
+    <div class="goals-container">
+        <div class="goal-row">
+            <div class="goal-labels">
+                <span style="color: #00d2d3;">💧 Water Target Tracker</span>
+                <span id="waterGoalLabel" style="color: #888;">0 / 10 Glasses</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="waterProgressBar" class="progress-bar-fill" style="background: #00d2d3;"></div>
+            </div>
+        </div>
+        <div class="goal-row">
+            <div class="goal-labels">
+                <span style="color: #2ed573;">🥩 Protein Target Tracker</span>
+                <span id="proteinGoalLabel" style="color: #888;">0 / 120g</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="proteinProgressBar" class="progress-bar-fill" style="background: #2ed573;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-system">
+        <button class="tab-btn active" id="tabTrack" onclick="switchView('track')">📝 Log Day</button>
+        <button class="tab-btn" id="tabRecipes" onclick="switchView('recipes')">🍽️ Recipes</button>
+        <button class="tab-btn" id="tabHistory" onclick="switchView('history')">📚 History</button>
+    </div>
+
+    <div id="trackView">
+        <div class="meta-group">
+            <div class="meta-grid">
+                <div>
+                    <label for="logDate">Date</label>
+                    <input type="date" id="logDate">
+                </div>
+                <div>
+                    <label for="waterVal">Water Intake Counter</label>
+                    <div class="counter-controls" style="background: #1e1e1e; border: 1px solid #333; padding: 4px 10px; border-radius: 8px; justify-content: space-between;">
+                        <button class="counter-btn" style="height: 30px; width: 30px;" onclick="adjustWater(-1)">-</button>
+                        <span id="waterValDisplay" style="font-weight: bold; font-size: 15px;">6 gls</span>
+                        <button class="counter-btn" style="height: 30px; width: 30px;" onclick="adjustWater(1)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sleep Log Card with exact windows -->
+        <div class="tracker-card" style="border-left-color: #2ed573;">
+            <div class="tracker-header">
+                <span class="tracker-title">🛏️ Sleep Tracking Log</span>
+            </div>
+            <div class="meta-grid" style="margin-bottom: 12px;">
+                <div>
+                    <label for="sleepTime">Time Went to Sleep</label>
+                    <input type="time" id="sleepTime" onchange="calculateSleepDuration()">
+                </div>
+                <div>
+                    <label for="wakeTime">Time Woke Up</label>
+                    <input type="time" id="wakeTime" onchange="calculateSleepDuration()">
+                </div>
+            </div>
+            <div style="font-size: 13px; color: #a4b0be; margin-bottom: 12px; background: #151517; padding: 10px; border-radius: 6px;">
+                Calculated Duration: <span id="sleepDurationDisplay" style="color: #2ed573; font-weight: bold;">0 hours</span>
+            </div>
+        </div>
+
+        <!-- Food Journal Selection Section -->
+        <div class="tracker-card" style="border-left-color: #ff4757;">
+            <div class="tracker-header">
+                <span class="tracker-title">🍽️ Recipe Selection Meals Journal</span>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label for="breakfastSelect">Breakfast Option</label>
+                <select id="breakfastSelect" onchange="calculateAutoProtein()">
+                    <option value="eggs_toast" data-protein="17">Two Boiled Eggs & Two Toast Slices (17g Protein)</option>
+                    <option value="none" data-protein="0">Skip / Other Breakfast (0g Protein)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label>Snacks / Mid-Day Mix & Match (Select All Consumed)</label>
+                <div class="checkbox-container">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_pb" value="pb_banana" data-protein="23" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">2 Protein Toast + PB + Banana</span>
+                        <span class="checkbox-meta">23g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_yogurt" value="yogurt_oats" data-protein="21" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">Greek Yogurt + Oats + Berries</span>
+                        <span class="checkbox-meta">21g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_pita" value="pita_hummus" data-protein="15" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">2 Pitas with Hummus</span>
+                        <span class="checkbox-meta">15g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_mozz" value="mozz_toast" data-protein="16" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">Toast Mozzarella Sandwich</span>
+                        <span class="checkbox-meta">16g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_tuna" value="canned_tuna" data-protein="25" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">Canned Tuna Salad Plate</span>
+                        <span class="checkbox-meta">25g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_mack" value="canned_mackerel" data-protein="20" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">Canned Mackerel Salad Plate</span>
+                        <span class="checkbox-meta">20g P</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="snack_sard" value="canned_sardines" data-protein="22" onchange="calculateAutoProtein()">
+                        <span class="checkbox-label">Canned Sardines Salad Plate</span>
+                        <span class="checkbox-meta">22g P</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label for="mainMealSelect">Main Meal Option</label>
+                <select id="mainMealSelect" onchange="calculateAutoProtein()">
+                    <option value="chicken_noodles" data-protein="45">Chicken Thighs with Stir-fry Noodles (45g Protein)</option>
+                    <option value="beef_curry" data-protein="55">Beef & Chickpea Curry (55g Protein)</option>
+                    <option value="chicken_potatoes" data-protein="45">Oven Chicken Thighs with Potatoes & Salad (45g Protein)</option>
+                    <option value="pork_shoulder" data-protein="50">Pork Shoulder with Yogurt & Pita (50g Protein)</option>
+                    <option value="spaghetti" data-protein="45">Spaghetti with Mince Meat Sauce (45g Protein)</option>
+                    <option value="mackerel_potatoes" data-protein="30">Once a Week: Oven Mackerel with Potatoes & Salad (30g Protein)</option>
+                    <option value="lamb_turkey" data-protein="60">Oven Lamb or Turkey Leg with Potatoes (60g Protein)</option>
+                    <option value="okra" data-protein="10">Okra Stew with Carrots & Tomatoes (10g Protein)</option>
+                    <option value="eggplant" data-protein="12">Oven Baked Eggplants (12g Protein)</option>
+                    <option value="none" data-protein="0">Other / Custom Plate (0g Protein)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Comprehensive Custom Notes Section -->
+        <div class="tracker-card" style="border-left-color: #ffa502;">
+            <div class="tracker-header">
+                <span class="tracker-title">📝 Sleep Quality & General Day Notes</span>
+            </div>
+            <div>
+                <textarea id="generalDayNotes" rows="4" placeholder="Enter sleep quality annotations, energy variations, modifications to recipes, or gym performance metrics context here..."></textarea>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" onclick="saveNutritionLog()">💾 Save Day to Journal</button>
+        </div>
+    </div>
+
+    <!-- Recipes Reference Tab View -->
+    <div id="recipesView" style="display: none;">
+        <div class="recipe-container">
+            
+            <div class="recipe-group breakfast-border">
+                <div class="group-title" style="color: #ffa502;">Breakfast Base</div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Standard Eggs & Toast</span>
+                    <span class="recipe-meta">~290 kcal | 17g Protein</span>
+                    <p class="recipe-text">2 large boiled eggs matched with 2 slices of toasted bread. Excellent high-bioavailability breakfast to anchor your daily intake structure.</p>
+                </div>
+            </div>
+            
+            <div class="recipe-group snacks-border">
+                <div class="group-title" style="color: #2ed573;">Snacks & Mix-And-Match Items</div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Protein Toast, Peanut Butter & Banana</span>
+                    <span class="recipe-meta">~475 kcal | 23g Protein</span>
+                    <p class="recipe-text">2 slices of protein bread, 2 tablespoons of smooth peanut butter, topped with 1 sliced medium banana. Exceptional pre-workout energy deployment option.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Greek Yogurt, Oatmeal & Berries</span>
+                    <span class="recipe-meta">~300 kcal | 21g Protein</span>
+                    <p class="recipe-text">150g low-fat Greek yogurt, 40g dry oats, and a handful of fresh mixed berries. Provides sustained-release complex carbohydrates for stable performance.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Pitas with Hummus</span>
+                    <span class="recipe-meta">~470 kcal | 15g Protein</span>
+                    <p class="recipe-text">2 standard pita pockets paired with 4 tablespoons of traditional hummus blend.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Toast Mozzarella Sandwich</span>
+                    <span class="recipe-meta">~300 kcal | 16g Protein</span>
+                    <p class="recipe-text">2 slices of standard bread with 50g Mozzarella cheese toasted.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Canned Fish Options (Tuna, Mackerel, or Sardines)</span>
+                    <span class="recipe-meta">~110 to 260 kcal | 20-26g Protein</span>
+                    <p class="recipe-text">1 can (approx. 100g) served raw with a tomato, onion, or mixed fresh salad leaves. High in pure protein and joint-lubricating Omega-3 fatty acids for heavy PPL training support.</p>
+                </div>
+            </div>
+
+            <div class="recipe-group main-border">
+                <div class="group-title" style="color: #ff4757;">Main Meals Rotation</div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Chicken Thigh Stir-Fry Noodles</span>
+                    <span class="recipe-meta">~850 kcal | 45g Protein</span>
+                    <p class="recipe-text">Large portion cooking: Chicken thighs chopped and stir-fried with wheat noodles, fresh mushrooms, onions, beansprouts, peppers, and carrots.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Beef & Chickpea Curry</span>
+                    <span class="recipe-meta">~900 kcal | 55g Protein</span>
+                    <p class="recipe-text">Hearty muscle builder: Cubed beef chunks stewed slowly with nutrient-rich chickpeas, sweet carrots, onions, and deep curry base aromatics.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Oven Chicken Thighs with Roasted Potatoes</span>
+                    <span class="recipe-meta">~800 kcal | 45g Protein</span>
+                    <p class="recipe-text">Chicken thighs baked with potatoes skin-on till crisp, served with a large fresh leafy greens side salad.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Pork Shoulder Pita Wrap</span>
+                    <span class="recipe-meta">~850 kcal | 50g Protein</span>
+                    <p class="recipe-text">Pork shoulder meat garnished cleanly with tomatoes, raw onion, fresh parsley, and a cooling dollop of Greek yogurt inside a thick warm pita pocket.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Oven Mackerel with Potatoes & Salad</span>
+                    <span class="recipe-meta">~750 kcal | 30g Protein</span>
+                    <p class="recipe-text">Once a week essential: Whole mackerel seasoned and roasted in the oven alongside gold potatoes and a crisp side salad.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Spaghetti Bolognese</span>
+                    <span class="recipe-meta">~850 kcal | 45g Protein</span>
+                    <p class="recipe-text">Traditional standard mince meat (beef/pork mix) browned with carrots, minced onions, and thick savory tomato sauce matrix over durum spaghetti noodles.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Oven Lamb or Turkey Leg with Potatoes</span>
+                    <span class="recipe-meta">~950 kcal | 60g Protein</span>
+                    <p class="recipe-text">Rare luxury split: Roasted premium lamb slice or bone-in lean turkey leg oven-baked clean with soft center potatoes.</p>
+                </div>
+                <div class="recipe-item">
+                    <span class="recipe-name">Okra Stew / Baked Eggplants</span>
+                    <span class="recipe-meta">~350-450 kcal | 10-12g Protein</span>
+                    <p class="recipe-text">Digestion and vitamin focus: Okra or eggplants baked in savory rich tomato bases along with chopped carrots and onions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Tab View -->
+    <div id="historyView" style="display: none;">
+        <div class="history-control-panel">
+            <div class="panel-row">
+                <button class="btn secondary" onclick="downloadBackupFile()">📤 Export Backup</button>
+                <button class="btn secondary" onclick="triggerImport()">📥 Import Backup</button>
+                <input type="file" id="fileImport" accept=".txt" onchange="importBackupFile(event)">
+            </div>
+            <button class="btn danger" style="padding: 8px; font-size: 11px; margin-top: 5px;" onclick="clearEntireDatabase()">⚠️ Reset App Memory</button>
+        </div>
+        <div id="historyContainer" class="history-list"></div>
+    </div>
+
+    <script>
+        document.getElementById('logDate').valueAsDate = new Date();
+        
+        let waterCount = 6;
+        let globalCalculatedProtein = 0;
+        let globalCalculatedSleep = 0;
+        let saveTimeout = null;
+
+        // Constants for Daily Base Goals thresholds
+        const WATER_GOAL = 10;
+        const PROTEIN_GOAL = 120;
+
+        function adjustWater(delta) {
+            waterCount += delta;
+            if (waterCount < 0) waterCount = 0;
+            document.getElementById('waterValDisplay').textContent = `${waterCount} gls`;
+            
+            updateGoalBarsDisplay();
+            saveFormState();
+        }
+
+        function updateGoalBarsDisplay() {
+            // Water target bars calculation logic 
+            document.getElementById('waterGoalLabel').textContent = `${waterCount} / ${WATER_GOAL} Glasses`;
+            let waterPct = Math.min((waterCount / WATER_GOAL) * 100, 100);
+            document.getElementById('waterProgressBar').style.width = `${waterPct}%`;
+
+            // Protein target bars calculation logic
+            document.getElementById('proteinGoalLabel').textContent = `${globalCalculatedProtein} / ${PROTEIN_GOAL}g`;
+            let proteinPct = Math.min((globalCalculatedProtein / PROTEIN_GOAL) * 100, 100);
+            document.getElementById('proteinProgressBar').style.width = `${proteinPct}%`;
+        }
+
+        function calculateSleepDuration() {
+            const sleepTime = document.getElementById('sleepTime').value;
+            const wakeTime = document.getElementById('wakeTime').value;
+            
+            if (!sleepTime || !wakeTime) {
+                globalCalculatedSleep = 0;
+                document.getElementById('sleepDurationDisplay').textContent = "0 hours";
+                return;
+            }
+
+            let [sHours, sMins] = sleepTime.split(':').map(Number);
+            let [wHours, wMins] = wakeTime.split(':').map(Number);
+
+            let start = sHours * 60 + sMins;
+            let end = wHours * 60 + wMins;
+
+            let durationMinutes = 0;
+            if (end >= start) {
+                durationMinutes = end - start;
+            } else {
+                durationMinutes = (1440 - start) + end;
+            }
+
+            globalCalculatedSleep = parseFloat((durationMinutes / 60).toFixed(1));
+            document.getElementById('sleepDurationDisplay').textContent = `${globalCalculatedSleep} hours`;
+            saveFormState();
+        }
+
+        function calculateAutoProtein() {
+            let totalProtein = 0;
+
+            const bSel = document.getElementById('breakfastSelect');
+            totalProtein += parseInt(bSel.options[bSel.selectedIndex].getAttribute('data-protein')) || 0;
+
+            const snackIds = ['snack_pb', 'snack_yogurt', 'snack_pita', 'snack_mozz', 'snack_tuna', 'snack_mack', 'snack_sard'];
+            snackIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.checked) {
+                    totalProtein += parseInt(el.getAttribute('data-protein')) || 0;
+                }
+            });
+
+            const mSel = document.getElementById('mainMealSelect');
+            totalProtein += parseInt(mSel.options[mSel.selectedIndex].getAttribute('data-protein')) || 0;
+
+            globalCalculatedProtein = totalProtein;
+            document.getElementById('dashProteinTrack').textContent = `${globalCalculatedProtein}g`;
+            
+            updateGoalBarsDisplay();
+        }
+
+        function switchView(view) {
+            document.getElementById('trackView').style.display = 'none';
+            document.getElementById('recipesView').style.display = 'none';
+            document.getElementById('historyView').style.display = 'none';
+            
+            document.getElementById('tabTrack').className = 'tab-btn';
+            document.getElementById('tabRecipes').className = 'tab-btn';
+            document.getElementById('tabHistory').className = 'tab-btn';
+
+            if (view === 'track') {
+                document.getElementById('trackView').style.display = 'block';
+                document.getElementById('tabTrack').className = 'tab-btn active';
+            } else if (view === 'recipes') {
+                document.getElementById('recipesView').style.display = 'block';
+                document.getElementById('tabRecipes').className = 'tab-btn active';
+            } else if (view === 'history') {
+                document.getElementById('historyView').style.display = 'block';
+                document.getElementById('tabHistory').className = 'tab-btn active';
+                loadHistory();
+            }
+        }
+
+        function saveFormState() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const checkedSnacks = {};
+                ['snack_pb', 'snack_yogurt', 'snack_pita', 'snack_mozz', 'snack_tuna', 'snack_mack', 'snack_sard'].forEach(id => {
+                    checkedSnacks[id] = document.getElementById(id).checked;
+                });
+
+                const stateObj = {
+                    logDate: document.getElementById('logDate').value,
+                    waterCount: waterCount,
+                    sleepTime: document.getElementById('sleepTime').value,
+                    wakeTime: document.getElementById('wakeTime').value,
+                    breakfastSelect: document.getElementById('breakfastSelect').value,
+                    mainMealSelect: document.getElementById('mainMealSelect').value,
+                    checkedSnacks: checkedSnacks,
+                    generalDayNotes: document.getElementById('generalDayNotes').value
+                };
+                localStorage.setItem('cachedDietFormStateV3', JSON.stringify(stateObj));
+            }, 300);
+        }
+
+        function loadCachedFormState() {
+            const rawCache = localStorage.getItem('cachedDietFormStateV3');
+            if (!rawCache) {
+                calculateAutoProtein();
+                return;
+            }
+            const cached = JSON.parse(rawCache);
+            if (cached.logDate) document.getElementById('logDate').value = cached.logDate;
+            if (cached.waterCount !== undefined) {
+                waterCount = cached.waterCount;
+                document.getElementById('waterValDisplay').textContent = `${waterCount} gls`;
+            }
+            if (cached.sleepTime) document.getElementById('sleepTime').value = cached.sleepTime;
+            if (cached.wakeTime) document.getElementById('wakeTime').value = cached.wakeTime;
+            if (cached.breakfastSelect) document.getElementById('breakfastSelect').value = cached.breakfastSelect;
+            if (cached.mainMealSelect) document.getElementById('mainMealSelect').value = cached.mainMealSelect;
+            
+            if (cached.checkedSnacks) {
+                for (const [id, checked] of Object.entries(cached.checkedSnacks)) {
+                    const el = document.getElementById(id);
+                    if (el) el.checked = checked;
+                }
+            }
+            if (cached.generalDayNotes) document.getElementById('generalDayNotes').value = cached.generalDayNotes;
+            
+            calculateSleepDuration();
+            calculateAutoProtein();
+        }
+
+        function saveNutritionLog() {
+            const dateValue = document.getElementById('logDate').value;
+            const sleepTime = document.getElementById('sleepTime').value || '--:--';
+            const wakeTime = document.getElementById('wakeTime').value || '--:--';
+            const bSel = document.getElementById('breakfastSelect');
+            const mSel = document.getElementById('mainMealSelect');
+            const notes = document.getElementById('generalDayNotes').value || 'None listed.';
+
+            if(!dateValue) { alert("Please select a target log date!"); return; }
+
+            const bText = bSel.options[bSel.selectedIndex].text;
+            const mText = mSel.options[mSel.selectedIndex].text;
+
+            let snackList = [];
+            ['snack_pb', 'snack_yogurt', 'snack_pita', 'snack_mozz', 'snack_tuna', 'snack_mack', 'snack_sard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.checked) snackList.push(el.nextElementSibling.textContent);
+            });
+            const snackString = snackList.length > 0 ? snackList.join(', ') : 'None selected';
+
+            let compiledBody = `Sleep Window: ${sleepTime} to ${wakeTime} (${globalCalculatedSleep} hours)\nWater Consumed: ${waterCount}/${WATER_GOAL} glasses\nCalculated Protein Volume: ${globalCalculatedProtein}/${PROTEIN_GOAL}g\n\n[Diet Configuration Details]\n🍳 Breakfast Selection:\n  ${bText}\n\n🍏 Snacks Mixed & Matched:\n  ${snackString}\n\n🍲 Main Meal Selection:\n  ${mText}\n\n📝 Sleep Quality & Notes:\n  ${notes}`;
+
+            const newRecord = {
+                id: Date.now(),
+                date: dateValue,
+                water: waterCount,
+                sleep: globalCalculatedSleep,
+                protein: globalCalculatedProtein,
+                label: `🍏 Diet & Recovery Snapshot`,
+                body: compiledBody
+            };
+
+            let rawHistory = localStorage.getItem('localNutritionJournalV3');
+            let historyArray = rawHistory ? JSON.parse(rawHistory) : [];
+            historyArray.unshift(newRecord);
+            localStorage.setItem('localNutritionJournalV3', JSON.stringify(historyArray));
+
+            localStorage.removeItem('cachedDietFormStateV3');
+            alert("Log Entry successfully archived!");
+            
+            waterCount = 6;
+            document.getElementById('sleepTime').value = '';
+            document.getElementById('wakeTime').value = '';
+            document.getElementById('breakfastSelect').value = 'eggs_toast';
+            document.getElementById('mainMealSelect').value = 'chicken_noodles';
+            document.getElementById('generalDayNotes').value = '';
+            
+            ['snack_pb', 'snack_yogurt', 'snack_pita', 'snack_mozz', 'snack_tuna', 'snack_mack', 'snack_sard'].forEach(id => {
+                document.getElementById(id).checked = false;
+            });
+
+            document.getElementById('waterValDisplay').textContent = `${waterCount} gls`;
+            calculateSleepDuration();
+            calculateAutoProtein();
+            calculateMetrics();
+            switchView('history');
+        }
+
+        function loadHistory() {
+            const container = document.getElementById('historyContainer');
+            container.innerHTML = '';
+            const rawHistory = localStorage.getItem('localNutritionJournalV3');
+            if(!rawHistory || JSON.parse(rawHistory).length === 0) {
+                container.innerHTML = '<div class="empty-state">No archived nutrition/sleep database files located locally.</div>';
+                return;
+            }
+            const entries = JSON.parse(rawHistory);
+            entries.forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div class="history-summary" onclick="toggleDetails(${entry.id})">
+                        <div>
+                            <span class="history-date">${formatDisplayDate(entry.date)}</span>
+                            <div class="history-type">${entry.label} (${entry.protein}g P, ${entry.water} gls, ${entry.sleep}h)</div>
+                        </div>
+                        <span style="color:#666; font-size:12px;">▼ View</span>
+                    </div>
+                    <div class="history-details" id="details_${entry.id}">${entry.body}
+                        <br><button class="delete-btn" onclick="deleteHistoryEntry(${entry.id})">Delete Snapshot</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleDetails(id) {
+            const details = document.getElementById(`details_${id}`);
+            if (details) details.classList.toggle('open');
+        }
+
+        function deleteHistoryEntry(id) {
+            if(!confirm("Permanently erase this specific log context item?")) return;
+            let entries = JSON.parse(localStorage.getItem('localNutritionJournalV3') || '[]');
+            entries = entries.filter(e => e.id !== id);
+            localStorage.setItem('localNutritionJournalV3', JSON.stringify(entries));
+            loadHistory();
+            calculateMetrics();
+        }
+
+        function formatDisplayDate(dateStr) {
+            if(!dateStr) return "";
+            const parts = dateStr.split('-');
+            if(parts.length !== 3) return dateStr;
+            const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
+            return dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function calculateMetrics() {
+            const rawHistory = localStorage.getItem('localNutritionJournalV3');
+            if(!rawHistory) return;
+            const entries = JSON.parse(rawHistory);
+            
+            document.getElementById('dashLogsCount').textContent = entries.length;
+            if(entries.length === 0) {
+                document.getElementById('dashAvgWater').textContent = "0/10";
+                document.getElementById('dashProteinTrack').textContent = "0g";
+                return;
+            }
+
+            const latest = entries[0];
+            document.getElementById('dashAvgWater').textContent = `${latest.water}/10`;
+            document.getElementById('dashProteinTrack').textContent = `${latest.protein}g`;
+        }
+
+        function downloadBackupFile() {
+            const raw = localStorage.getItem('localNutritionJournalV3') || '[]';
+            const blob = new Blob([raw], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.download = `nutrition_journal_backup_v3_${new Date().toISOString().split('T')[0]}.txt`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function triggerImport() { document.getElementById('fileImport').click(); }
+
+        function importBackupFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem('localNutritionJournalV3', JSON.stringify(parsed));
+                        alert("Restoration protocol succeeded perfectly!");
+                        calculateMetrics();
+                        if(document.getElementById('historyView').style.display === 'block') loadHistory();
+                    } else {
+                        alert("File validation mismatch structure parameters.");
+                    }
+                } catch(err) {
+                    alert("System error reading backup parameters data content.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearEntireDatabase() {
+            if(confirm("CRITICAL WARNING! This will permanently strip out all stored nutrition logs. Proceed?")) {
+                localStorage.removeItem('localNutritionJournalV3');
+                localStorage.removeItem('cachedDietFormStateV3');
+                alert("Database clean state completed.");
+                location.reload();
+            }
+        }
+
+        loadCachedFormState();
+        calculateMetrics();
+    </script>
+</body>
+</html>

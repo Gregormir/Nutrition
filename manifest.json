@@ -1,6 +1,6 @@
 {
-  "name": "My Workout App",
-  "short_name": "Workout",
+  "name": "My Nutrition App",
+  "short_name": "Nutrition",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#ffffff",
